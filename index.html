@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lavie Homemarket - Pitoa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>.clignote{animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}</style>
+</head>
+<body class="bg-[#f5f5f0]">
+
+<!-- PAGE 1 : CONNEXION -->
+<div id="page-login" class="min-h-screen flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-sm rounded-[24px] p-8 shadow-xl">
+<h1 class="text-3xl font-black text-center">LAVIE<span class="text-green-600">.</span></h1>
+<p class="text-center text-xs tracking-widest mb-6">HOMEMARKET • PITOA</p>
+<input id="l-nom" placeholder="Ton nom (ex: Ahmadou)" class="w-full border p-3 rounded-xl mb-3">
+<input id="l-wa" placeholder="WhatsApp (ex: 691901480)" class="w-full border p-3 rounded-xl mb-3">
+<input id="l-pin" type="number" placeholder="PIN 4 chiffres (optionnel)" class="w-full border p-3 rounded-xl mb-4" maxlength="4">
+<div class="flex gap-2">
+<button onclick="signup()" class="flex-1 bg-black text-white py-3 rounded-full font-bold">S'inscrire</button>
+<button onclick="login()" class="flex-1 bg-white border-2 border-black py-3 rounded-full font-bold">Se connecter</button>
+</div>
+<button onclick="goRole('vendeur')" class="w-full mt-4 text-sm underline">Je suis vendeur →</button>
+<p class="text-[10px] text-gray-400 mt-4 text-center">PIN protège ton espace. 3 PIN séparés: lavie_pin_client / vendeur / admin</p>
+</div>
+</div>
+
+<!-- PAGE 2 : CLIENT -->
+<div id="page-client" class="hidden">
+<header class="bg-green-600 text-white p-3 flex justify-between items-center sticky top-0 z-40">
+<div><p id="c-hello" class="font-bold">Salut Client</p><p class="text-[10px]">● En ligne <span id="c-wa"></span></p></div>
+<div class="flex gap-1">
+<button onclick="historyBack()" class="bg-white/20 px-3 py-1 rounded-full text-sm">← Retour</button>
+<button class="bg-orange-500 px-2 py-1 rounded-full text-xs font-black">👤 Client</button>
+<button onclick="checkPinAndGo('vendeur')" class="bg-white/20 px-2 py-1 rounded-full text-xs">🏪 Vendeur</button>
+<button onclick="checkPinAndGo('admin')" class="bg-white/20 px-2 py-1 rounded-full text-xs">👑 Admin</button>
+</div>
+</header>
+<div class="max-w-6xl mx-auto p-3">
+<div class="flex gap-2"><input id="search-client" placeholder="Rechercher tomate Garoua" class="flex-1 border p-3 rounded-full" onkeydown="if(event.key==='Enter')renderClient()"><button onclick="renderClient()" class="bg-black text-white px-6 rounded-full">🔍</button></div>
+<div class="flex gap-2 mt-3 overflow-auto pb-1">
+<button onclick="setCat('all')" class="cat bg-black text-white px-4 py-1.5 rounded-full text-sm">Tout</button>
+<button onclick="setCat('Bétail')" class="cat bg-white border px-4 py-1.5 rounded-full text-sm">Bétail 🐑</button>
+<button onclick="setCat('Vivres')" class="cat bg-white border px-4 py-1.5 rounded-full text-sm">Vivres 🍚</button>
+<button onclick="setCat('Huile')" class="cat bg-white border px-4 py-1.5 rounded-full text-sm">Huile 🫒</button>
+<button onclick="setCat('Favoris')" class="cat bg-white border px-4 py-1.5 rounded-full text-sm">❤️ Favoris</button>
+</div>
+<div id="grid-client" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+</div>
+<!-- BARRE BAS -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex justify-between items-center z-30">
+<div class="text-sm font-bold"><span id="cart-info">🛒 0 • 0F</span></div>
+<div class="flex gap-2">
+<button onclick="showFav()" class="bg-gray-100 px-3 py-1.5 rounded-full text-sm">❤️</button>
+<button onclick="showHist()" class="bg-gray-100 px-3 py-1.5 rounded-full text-sm">📜 HIST</button>
+<button onclick="showCartList()" class="bg-gray-100 px-3 py-1.5 rounded-full text-sm">LISTE</button>
+<button onclick="clearCart()" class="bg-red-100 px-3 py-1.5 rounded-full text-sm">VIDER</button>
+<button onclick="commander()" class="bg-green-600 text-white px-4 py-1.5 rounded-full text-sm font-bold">COMMANDER WHATSAPP</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE 3 : VENDEUR -->
+<div id="page-vendeur" class="hidden">
+<header class="bg-orange-500 text-white p-3 flex justify-between items-center sticky top-0 z-40">
+<p class="font-black">🏪 VENDEUR</p>
+<div class="flex gap-1"><button onclick="historyBack()" class="bg-white/20 px-3 py-1 rounded-full text-sm">← Retour</button><button onclick="checkPinAndGo('client')" class="bg-white/20 px-2 py-1 rounded-full text-xs">👤 Client</button><button class="bg-black px-2 py-1 rounded-full text-xs">🏪 Vendeur</button><button onclick="checkPinAndGo('admin')" class="bg-white/20 px-2 py-1 rounded-full text-xs">👑 Admin</button></div>
+</header>
+<div class="max-w-3xl mx-auto p-4">
+<div class="flex gap-2 mb-3"><input id="search-vendeur" placeholder="Rechercher mes produits..." class="flex-1 border p-3 rounded-full" onkeydown="if(event.key==='Enter')renderVendeur()"><button onclick="renderVendeur()" class="bg-black text-white px-6 rounded-full">🔍</button></div>
+<div class="bg-white rounded-2xl p-4 mb-4"><p id="v-stats" class="font-bold mb-3"></p>
+<input id="v-nom" placeholder="Nom produit ex: Mouton Tabaski" class="w-full border p-2 rounded-xl mb-2"><div class="flex gap-2"><input id="v-prix" type="number" placeholder="Prix FCFA" class="flex-1 border p-2 rounded-xl mb-2"><input id="v-stock" type="number" placeholder="Stock ex:2" class="flex-1 border p-2 rounded-xl mb-2"></div>
+<div class="flex gap-2"><select id="v-cat" class="flex-1 border p-2 rounded-xl mb-2"><option>Vivres</option><option>Bétail</option><option>Huile</option><option>Autre</option></select><input id="v-loc" placeholder="Localisation Garoua" class="flex-1 border p-2 rounded-xl mb-2"></div>
+<input id="v-wav" placeholder="WA vendeur attaché au produit" class="w-full border p-2 rounded-xl mb-2">
+<textarea id="v-desc" placeholder="Description libre ex: occasion 6 mois..." class="w-full border p-2 rounded-xl mb-2"></textarea>
+<label class="w-full border-2 border-dashed border-orange-400 p-4 rounded-xl block text-center cursor-pointer">📷 Photo - Clique Camera/Galerie<input id="v-photo" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto(this)"></label><img id="v-preview" class="mt-2 w-full h-40 object-cover rounded-xl hidden">
+<button onclick="publier()" class="w-full bg-orange-500 text-white py-3 rounded-full font-black mt-3">PUBLIER</button>
+<div class="mt-4 flex gap-2"><input id="pin-vendeur-set" placeholder="Créer PIN vendeur" class="flex-1 border p-2 rounded-xl"><button onclick="savePin('vendeur')" class="bg-black text-white px-4 rounded-full">Sauver PIN</button></div>
+</div>
+<div id="grid-vendeur" class="grid gap-3"></div>
+</div>
+</div>
+
+<!-- PAGE 4 : ADMIN -->
+<div id="page-admin" class="hidden">
+<header class="bg-purple-700 text-white p-3 flex justify-between items-center sticky top-0 z-40">
+<p class="font-black">👑 ADMIN CHEF</p><div class="flex gap-1"><button onclick="historyBack()" class="bg-white/20 px-3 py-1 rounded-full text-sm">← Retour</button><button onclick="checkPinAndGo('client')" class="bg-white/20 px-2 py-1 rounded-full text-xs">👤</button><button onclick="checkPinAndGo('vendeur')" class="bg-white/20 px-2 py-1 rounded-full text-xs">🏪</button><button class="bg-black px-2 py-1 rounded-full text-xs">👑 Admin</button></div>
+</header>
+<div class="max-w-6xl mx-auto p-4">
+<div id="admin-stats" class="grid grid-cols-3 md:grid-cols-6 gap-2 mb-4"></div>
+<div class="flex gap-2 overflow-auto mb-4"><button onclick="setAdminTab('produits')" class="bg-purple-700 text-white px-4 py-2 rounded-full text-sm">📦 Produits</button><button onclick="setAdminTab('users')" class="bg-white border px-4 py-2 rounded-full text-sm">👥 Users</button><button onclick="setAdminTab('commandes')" class="bg-white border px-4 py-2 rounded-full text-sm">🧾 Commandes</button><button onclick="setAdminTab('omar')" class="bg-white border px-4 py-2 rounded-full text-sm">🤖 Omar Q</button><button onclick="setAdminTab('notes')" class="bg-white border px-4 py-2 rounded-full text-sm">⭐ Notes</button></div>
+<div id="admin-content"></div>
+<div class="mt-6 flex gap-2"><input id="pin-admin-set" placeholder="Créer PIN admin" class="flex-1 border p-2 rounded-xl"><button onclick="savePin('admin')" class="bg-black text-white px-4 rounded-full">Sauver PIN</button></div>
+</div>
+</div>
+
+<!-- POPUP PRODUIT -->
+<div id="popup" class="fixed inset-0 bg-black/60 hidden z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-[20px] max-w-sm w-full p-5 max-h-[90vh] overflow-auto"><div id="popup-content"></div><button onclick="closePopup()" class="mt-4 w-full bg-gray-100 py-2 rounded-full">Fermer</button></div></div>
+
+<!-- OMAR 2.0 -->
+<div class="fixed bottom-20 right-4 z-50"><button onclick="toggleOmar()" class="bg-purple-600 text-white w-14 h-14 rounded-full shadow-xl font-black">🤖</button>
+<div id="omar-box" class="hidden bg-white w-80 rounded-2xl shadow-2xl border mt-2 flex flex-col h-96"><div class="bg-purple-600 text-white p-3 rounded-t-2xl font-bold">Omar 2.0 🧠</div><div id="omar-chat" class="flex-1 overflow-auto p-3 text-sm space-y-2"></div><div class="p-2 flex gap-2 border-t"><input id="omar-input" placeholder="Parle à Omar..." class="flex-1 border p-2 rounded-full text-sm" onkeydown="if(event.key==='Enter')askOmar()"><button onclick="askOmar()" class="bg-purple-600 text-white px-4 rounded-full">↑</button></div></div></div>
+
+<script>
+let users=JSON.parse(localStorage.getItem('lavie_users')||'[]');
+let products=JSON.parse(localStorage.getItem('lavie_products')||'[]');
+let cur=JSON.parse(localStorage.getItem('lavie_cur')||'null');
+let fav=JSON.parse(localStorage.getItem('lavie_favoris')||'{}');
+let notes=JSON.parse(localStorage.getItem('lavie_notes')||'[]');
+let commandes=JSON.parse(localStorage.getItem('lavie_commandes')||'[]');
+let omar_unknown=JSON.parse(localStorage.getItem('lavie_omar_unknown')||'[]');
+let omar_learned=JSON.parse(localStorage.getItem('lavie_omar_learned')||'{}');
+let cart=[]; let curCat='all'; let adminTab='produits'; let cmdPage=0; let vPhotoBase=''; let historyStack=[];
+
+function saveAll(){localStorage.setItem('lavie_users',JSON.stringify(users));localStorage.setItem('lavie_products',JSON.stringify(products));localStorage.setItem('lavie_cur',JSON.stringify(cur));localStorage.setItem('lavie_favoris',JSON.stringify(fav));localStorage.setItem('lavie_notes',JSON.stringify(notes));localStorage.setItem('lavie_commandes',JSON.stringify(commandes));localStorage.setItem('lavie_omar_unknown',JSON.stringify(omar_unknown));localStorage.setItem('lavie_omar_learned',JSON.stringify(omar_learned));}
+
+function showPage(p){['login','client','vendeur','admin'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden'); if(p!=='login')historyStack.push(p); if(p==='client')renderClient(); if(p==='vendeur')renderVendeur(); if(p==='admin')renderAdmin();}
+function historyBack(){if(historyStack.length>1){historyStack.pop(); let prev=historyStack[historyStack.length-1]; checkPinAndGo(prev,true);} else showPage('client');}
+function checkPinAndGo(role,isBack=false){
+ let pinKey='lavie_pin_'+role; let saved=localStorage.getItem(pinKey);
+ if(saved &&!isBack){let ent=prompt('PIN '+role+' requis:'); if(ent!==saved)return alert('PIN faux!');}
+ showPage(role);
+}
+function signup(){
+ let nom=document.getElementById('l-nom').value, wa=document.getElementById('l-wa').value, pin=document.getElementById('l-pin').value;
+ if(!nom||!wa)return alert('Nom + WA obligatoires');
+ let id='c_'+Date.now(); users.push({id,nom,wa,pin,role:'client',online:Date.now()}); cur={id,nom,wa,role:'client'}; if(pin)localStorage.setItem('lavie_pin_client',pin); saveAll(); showPage('client');
+}
+function login(){
+ let wa=document.getElementById('l-wa').value, pin=document.getElementById('l-pin').value;
+ let u=users.find(x=>x.wa===wa); if(!u)return alert('Compte non trouvé'); if(u.pin && u.pin!==pin)return alert('PIN faux'); cur=u; saveAll(); showPage('client');
+}
+function goRole(r){checkPinAndGo(r);}
+
+let currentCat='all'; function setCat(c){currentCat=c; renderClient();}
+function renderClient(){
+ let s=(document.getElementById('search-client').value||'').toLowerCase();
+ let grid=document.getElementById('grid-client'); grid.innerHTML='';
+ let myFav=fav[cur?.id]||[];
+ let filtered=products.filter(p=>{
+   let stock = p.stock===undefined?10:p.stock;
+   let inCat = currentCat==='all' || (currentCat==='Favoris'? myFav.includes(p.id) : p.cat===currentCat);
+   let inSearch =!s || (p.name+' '+p.cat+' '+p.loc+' '+p.desc+' '+p.waVendeur).toLowerCase().includes(s);
+   return inCat && inSearch;
+ });
+ if(filtered.length===0 && s.includes('occasion')){
+   let hasOcc=products.filter(p=>(p.desc||'').toLowerCase().includes('occasion'));
+   if(hasOcc.length>0){grid.innerHTML=`<p class="col-span-2 bg-yellow-100 p-3 rounded-xl">0 téléphone occasion trouvé mais il y a ${hasOcc[0].name} occasion</p>`; filtered=hasOcc;}
+ }
+ filtered.forEach(p=>{
+   let stock = p.stock===undefined?10:p.stock;
+   let badge = stock>5?`<span class="bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full">✅ ${stock} en stock</span>`: stock>1?`<span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-0.5 rounded-full">⚠️ ${stock} restants</span>`:`<span class="bg-red-100 text-red-700 text-[10px] px-2 py-0.5 rounded-full clignote">🔥 Plus que ${stock}!</span>`;
+   let avg = calcNote(p.vendeurId); let isFav = myFav.includes(p.id)?'❤️':'🤍';
+   grid.innerHTML+=`<div class="bg-white rounded-2xl p-3 border flex gap-3"><div class="text-4xl cursor-pointer" onclick="openPopup('${p.id}')">${p.photo?`<img src="${p.photo}" class="w-14 h-14 object-cover rounded-xl">`:p.emoji||'📦'}</div><div class="flex-1"><div class="flex justify-between"><p class="font-bold text-sm">${p.name}</p>${badge}</div><p class="text-[11px] text-gray-500">${p.cat} • 📍${p.loc} • ${p.price}F</p><p class="text-[11px]">👁️ ${p.views||0} vues • WA:${p.waVendeur} • ⭐ ${avg.avg} (${avg.count})</p><div class="flex gap-2 mt-2"><button onclick="toggleFav('${p.id}')" class="text-sm">${isFav}</button><button onclick="addCart('${p.id}')" class="bg-black text-white px-4 py-1 rounded-full text-xs">+ Panier</button></div></div></div>`;
+ });
+ document.getElementById('c-hello').innerText='Salut '+ (cur?.nom||'Client'); document.getElementById('c-wa').innerText=cur?.wa||''; updateCartInfo();
+}
+function calcNote(vId){let n=notes.filter(x=>x.vendeurId===vId); if(n.length===0)return{avg:4.5,count:0}; let s=n.reduce((a,b)=>a+b.star,0); return{avg:(s/n.length).toFixed(1),count:n.length};}
+function toggleFav(id){if(!cur)return; if(!fav[cur.id])fav[cur.id]=[]; let i=fav[cur.id].indexOf(id); if(i>=0)fav[cur.id].splice(i,1); else fav[cur.id].push(id); saveAll(); renderClient();}
+function showFav(){currentCat='Favoris'; renderClient();}
+function openPopup(id){
+ let p=products.find(x=>x.id===id); if(!p)return; p.views=(p.views||0)+1; saveAll();
+ let avg=calcNote(p.vendeurId);
+ let stock = p.stock===undefined?10:p.stock;
+ document.getElementById('popup-content').innerHTML=`
+ <div class="text-6xl text-center">${p.photo?`<img src="${p.photo}" class="w-full h-48 object-cover rounded-xl">`:p.emoji}</div>
+ <h2 class="font-black text-xl mt-3">${p.name} - ${p.price}F</h2><p class="text-xs">${p.cat} • ${p.loc} • ${p.views} vues</p>
+ <p class="bg-yellow-50 p-2 rounded-xl mt-2 text-sm">${p.desc||'Pas de description'}</p>
+ ${stock<=3?`<p class="text-red-600 font-bold mt-2">Plus que ${stock} en stock!</p>`:''}
+ <div class="bg-gray-50 p-2 rounded-xl mt-2"><p class="text-xs font-bold">Box Vendeur / Producteur WA: ${p.waVendeur}</p><div class="flex gap-1 mt-1">${[1,2,3,4,5].map(s=>`<button onclick="noter('${p.vendeurId}',${s})" class="text-xl">${s<=avg.avg?'⭐':'☆'}</button>`).join('')}</div></div>
+ <div class="flex gap-2 mt-3"><button onclick="waDirect('${p.waVendeur}','${p.name}')" class="flex-1 bg-green-600 text-white py-2 rounded-full font-bold">💬 WhatsApp</button><button onclick="addCart('${p.id}');closePopup()" class="flex-1 bg-black text-white py-2 rounded-full">+ Panier</button></div>`;
+ document.getElementById('popup').classList.remove('hidden');
+}
+function closePopup(){document.getElementById('popup').classList.add('hidden'); renderClient();}
+function noter(vId,star){if(!cur)return alert('Connecte-toi'); notes.push({vendeurId:vId,clientId:cur.id,star}); saveAll(); alert('Merci! Note '+star+' enregistrée'); closePopup();}
+function waDirect(wa,prod){window.open(`https://wa.me/237${wa}?text=Bonjour je veux ${prod}`,'_blank');}
+function addCart(id){let p=products.find(x=>x.id===id); let e=cart.find(x=>x.id===id); if(e)e.q++; else cart.push({id:p.id,name:p.name,price:p.price,q:1}); updateCartInfo();}
+function updateCartInfo(){let tot=cart.reduce((a,b)=>a+b.price*b.q,0); let nb=cart.reduce((a,b)=>a+b.q,0); document.getElementById('cart-info').innerText=`🛒 ${nb} • ${tot}F`; document.getElementById('cart-total')?document.getElementById('cart-total').innerText=tot+'F':null;}
+function clearCart(){cart=[]; updateCartInfo();}
+function showCartList(){if(cart.length===0)return alert('Panier vide'); alert(cart.map(c=>`${c.name} x${c.q} = ${c.price*c.q}F`).join('\n'));}
+function showHist(){let my=commandes.filter(c=>c.clientId===cur?.id); if(my.length===0)return alert('Pas d\'historique'); alert(my.map(c=>`${c.date} - ${c.total}F - ${c.items.map(i=>i.name).join(',')}`).join('\n'));}
+function commander(){
+ if(cart.length===0)return alert('Panier vide');
+ let total=cart.reduce((a,b)=>a+b.price*b.q,0);
+ let cmd={id:Date.now(),clientId:cur.id,items:[...cart],total,date:new Date().toLocaleString()};
+ commandes.push(cmd); saveAll();
+ let msg=`Bonjour Lavie! Commande:%0A`+cart.map(i=>`- ${i.name} x${i.q}`).join('%0A')+`%0ATotal ${total}F`; window.open(`https://wa.me/237${cur.wa}?text=${msg}`,'_blank'); clearCart();
+}
+
+function renderVendeur(){
+ let s=(document.getElementById('search-vendeur').value||'').toLowerCase();
+ document.getElementById('v-stats').innerText=`Produits: ${products.filter(p=>p.vendeurId===cur?.id).length} | Vues: ${products.filter(p=>p.vendeurId===cur?.id).reduce((a,b)=>a+(b.views||0),0)} | Note: ${calcNote(cur?.id).avg}`;
+ let grid=document.getElementById('grid-vendeur'); grid.innerHTML='';
+ products.filter(p=>p.vendeurId===cur?.id && (!s || p.name.toLowerCase().includes(s))).forEach(p=>{
+   let stock=p.stock===undefined?10:p.stock;
+   grid.innerHTML+=`<div class="bg-white p-3 rounded-xl border flex justify-between"><div><p class="font-bold">${p.name} - ${stock} stock</p><p class="text-xs">${p.price}F</p></div><button onclick="suppProd('${p.id}')" class="text-red-500">Supprimer</button></div>`;
+ });
+}
+function handlePhoto(input){let r=new FileReader(); r.onload=e=>{vPhotoBase=e.target.result; document.getElementById('v-preview').src=vPhotoBase; document.getElementById('v-preview').classList.remove('hidden');}; r.readAsDataURL(input.files[0]);}
+function publier(){
+ let nom=document.getElementById('v-nom').value, prix=+document.getElementById('v-prix').value, stock=+document.getElementById('v-stock').value||10, cat=document.getElementById('v-cat').value, loc=document.getElementById('v-loc').value, wa=document.getElementById('v-wav').value||cur?.wa, desc=document.getElementById('v-desc').value;
+ if(!nom||!prix)return alert('Nom + Prix obligatoires');
+ products.unshift({id:Date.now()+'',name:nom,price:prix,stock,cat,loc,waVendeur:wa,desc,photo:vPhotoBase,emoji:'📦',vendeurId:cur.id,views:0}); saveAll(); renderVendeur(); alert('Publié!'); vPhotoBase='';
+}
+function suppProd(id){products=products.filter(p=>p.id!==id); saveAll(); renderVendeur();}
+function savePin(role){let v=document.getElementById('pin-'+role+'-set').value; if(v) {localStorage.setItem('lavie_pin_'+role,v); alert('PIN '+role+' sauvé: '+v);} }
+
+function renderAdmin(){
+ let favTot=Object.values(fav).flat().length; let noteTot=notes.length;
+ document.getElementById('admin-stats').innerHTML=`
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${products.length}</p><p class="text-[10px]">Produits</p></div>
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${users.filter(u=>Date.now()-u.online<20000).length}</p><p class="text-[10px]">Users en ligne</p></div>
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${favTot}</p><p class="text-[10px]">Favoris totaux</p></div>
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${noteTot}</p><p class="text-[10px]">Notes totales</p></div>
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${commandes.length}</p><p class="text-[10px]">Commandes</p></div>
+ <div class="bg-white p-3 rounded-xl text-center"><p class="text-2xl font-black">${omar_unknown.length}</p><p class="text-[10px]">Q Omar</p></div>`;
+ renderAdminTab();
+}
+function setAdminTab(t){adminTab=t; renderAdminTab();}
+function renderAdminTab(){
+ let c=document.getElementById('admin-content');
+ if(adminTab==='produits'){c.innerHTML=products.map(p=>{let st=p.stock===undefined?10:p.stock; return `<div class="bg-white p-2 rounded-xl mb-2 flex justify-between text-sm"><span>${p.name} (${st}) - ${p.vendeurId}</span><div><button onclick="blocProd('${p.id}')" class="bg-yellow-200 px-2 rounded-full">Bloquer</button><button onclick="suppProdAdmin('${p.id}')" class="bg-red-200 px-2 rounded-full ml-1">Suppr</button></div></div>`}).join('');}
+ if(adminTab==='users'){c.innerHTML=users.filter(u=>Date.now()-u.online<20000).map(u=>`<div class="bg-white p-2 rounded-xl mb-2 flex justify-between"><span>${u.nom} ${u.wa} - en ligne</span><button onclick="blocUser('${u.id}')" class="bg-red-200 px-2 rounded-full">Bloquer</button></div>`).join('')||'Aucun en ligne';}
+ if(adminTab==='commandes'){
+   let per=5; let pages=Math.ceil(commandes.length/per); let slice=commandes.slice(cmdPage*per,(cmdPage+1)*per);
+   c.innerHTML=slice.map(cm=>`<div class="bg-white p-2 rounded-xl mb-2 text-xs">${cm.date} - ${cm.total}F - ${cm.items.map(i=>i.name).join(', ')}</div>`).join('')+`<div class="flex gap-2 mt-2"><button onclick="cmdPage=Math.max(0,cmdPage-1);renderAdminTab()" class="bg-white border px-3 py-1 rounded-full">◀ Précédent</button><span class="px-3 py-1">Page ${cmdPage+1}/${pages||1}</span><button onclick="cmdPage=Math.min(pages-1,cmdPage+1);renderAdminTab()" class="bg-white border px-3 py-1 rounded-full">Suivant ▶</button></div>`;
+ }
+ if(adminTab==='omar'){c.innerHTML=omar_unknown.map((q,i)=>`<div class="bg-white p-3 rounded-xl mb-2"><p class="text-sm font-bold">❓ ${q.q}</p><p class="text-[10px]">${q.date}</p><div class="flex gap-2 mt-2"><input id="omar-ans-${i}" placeholder="Réponse à apprendre" class="flex-1 border p-2 rounded-full text-sm"><button onclick="learnOmar(${i})" class="bg-purple-600 text-white px-3 rounded-full text-sm">Apprendre</button><button onclick="delOmar(${i})" class="bg-red-100 px-2 rounded-full">X</button></div></div>`).join('')||'Aucune question';}
+ if(adminTab==='notes'){c.innerHTML=notes.map(n=>`<div class="bg-white p-2 rounded-xl mb-2 text-xs">Vendeur ${n.vendeurId} - ${n.star}⭐ par client ${n.clientId}</div>`).join('');}
+}
+function blocProd(id){alert('Produit bloqué '+id);}
+function suppProdAdmin(id){products=products.filter(p=>p.id!==id); saveAll(); renderAdmin();}
+function blocUser(id){users=users.filter(u=>u.id!==id); saveAll(); renderAdmin();}
+function learnOmar(i){let ans=document.getElementById('omar-ans-'+i).value; if(!ans)return; let q=omar_unknown[i].q.toLowerCase(); omar_learned[q]=ans; omar_unknown.splice(i,1); saveAll(); renderAdmin(); alert('Omar a appris!');}
+function delOmar(i){omar_unknown.splice(i,1); saveAll(); renderAdmin();}
+
+function toggleOmar(){document.getElementById('omar-box').classList.toggle('hidden');}
+function askOmar(){
+ let input=document.getElementById('omar-input'); let q=input.value.trim(); if(!q)return; let chat=document.getElementById('omar-chat');
+ chat.innerHTML+=`<div class="bg-black text-white p-2 rounded-xl self-end ml-8">Toi: ${q}</div>`; input.value='';
+ let ql=q.toLowerCase(); let rep='';
+ if(omar_learned[ql])rep=omar_learned[ql];
+ else if(ql.includes('bonjour')||ql.includes('salut'))rep='Bonjour! Bienvenue sur Lavie Homemarket 😊 Comment je peux t\'aider?';
+ else if(ql.includes('merci'))rep='De rien! 🙏';
+ else if(ql.includes('moins cher')||ql.includes('pas cher')){products.sort((a,b)=>a.price-b.price); renderClient(); rep='J\'ai trié les produits du moins cher au plus cher! 🤑';}
+ else if(ql.includes('numero')||ql.includes('numéro')||ql.includes('producteur')){
+   let mot=q.split(' ').pop(); let p=products.find(x=>(x.name+' '+x.desc).toLowerCase().includes(mot.toLowerCase()));
+   if(p)rep=`Numéro producteur de ${p.name}: ${p.waVendeur} 📞`;
+   else rep=`Je n'ai pas trouvé ${mot}.`;
+ }
+ else if(ql.includes('occasion')||ql.includes('téléphone')||ql.includes('telephone')){
+   let occ=products.filter(p=>(p.desc||'').toLowerCase().includes('occasion'));
+   let tel=products.filter(p=>(p.name+' '+p.desc).toLowerCase().includes('telephone')||(p.name+' '+p.desc).toLowerCase().includes('téléphone'));
+   if(ql.includes('telephone') && tel.length===0 && occ.length>0)rep=`0 téléphone occasion trouvé mais il y a ${occ[0].name} occasion à ${occ[0].price}F`;
+   else if(occ.length>0)rep=`J'ai trouvé: ${occ.map(o=>o.name).join(', ')}`;
+   else rep='Pas trouvé.';
+ }
+ else {rep='Je ne sais pas encore. J\'ai noté ta question pour le Chef Admin qui va m\'apprendre! 🤖'; omar_unknown.push({q, date:new Date().toLocaleString()}); saveAll();}
+ chat.innerHTML+=`<div class="bg-purple-100 p-2 rounded-xl mr-8">Omar: ${rep}</div>`; chat.scrollTop=chat.scrollHeight;
+}
+
+if(cur)showPage('client'); else showPage('login');
+</script>
+</body>
+</html>
