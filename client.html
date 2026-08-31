@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marché - LA VIE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f5f5f5;padding:15px}
+.header{background:#FF6B00;color:white;padding:15px;border-radius:10px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;margin-top:20px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.card img{width:100%;height:120px;object-fit:cover}
+.card .info{padding:10px}
+.card button{width:100%;padding:8px;background:#FF6B00;color:white;border:none;border-radius:6px;margin-top:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="header">
+<span>LA VIE - Marché Garoua</span>
+<button onclick="location.href='vendeur.html'">Espace Vendeur</button>
+</div>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { db, collection, getDocs } from './firebase.js';
+async function load(){
+  const snap = await getDocs(collection(db,"produits"));
+  const grid=document.getElementById('grid');
+  grid.innerHTML="";
+  snap.forEach(d=>{
+    const p=d.data();
+    grid.innerHTML+=`<div class="card">
+      <img src="${p.image}">
+      <div class="info">
+        <b>${p.nom}</b><br>
+        <span style="color:#FF6B00;font-weight:bold">${p.prix} FCFA</span><br>
+        <small>Vendeur: ${p.vendeur}</small>
+        <button onclick="alert('Commande ${p.nom} - Contact vendeur: ${p.vendeur} sur WhatsApp')">Commander</button>
+      </div>
+    </div>`;
+  });
+  if(snap.empty) grid.innerHTML="<p style='grid-column:1/-1;text-align:center'>Aucun produit pour l'instant. Les vendeurs vont ajouter!</p>";
+}
+load();
+</script>
+</body>
+</html>
