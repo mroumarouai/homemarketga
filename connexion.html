@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription - LA VIE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f5f5f5;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.card{background:white;padding:30px;border-radius:15px;width:90%;max-width:400px;box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+h1{color:#FF6B00;text-align:center;margin-bottom:20px}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{width:100%;padding:12px;background:#FF6B00;color:white;border:none;border-radius:8px;margin-top:10px;font-weight:bold;cursor:pointer}
+button:hover{background:#e55a00}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>LA VIE - Inscription</h1>
+<input id="whatsapp" placeholder="WhatsApp (ex: 699123456)">
+<input id="pinClient" type="password" placeholder="PIN Client (4 chiffres)">
+<input id="pinVendeur" type="password" placeholder="PIN Vendeur (4 chiffres)">
+<button id="btn">S'inscrire</button>
+<p id="msg" style="text-align:center;margin-top:10px"></p>
+<a href="connexion.html" style="display:block;text-align:center;margin-top:15px;color:#FF6B00">Déjà inscrit? Connexion</a>
+</div>
+<script type="module">
+import { db, collection, addDoc, query, where, getDocs } from './firebase.js';
+document.getElementById('btn').onclick = async () => {
+  const whatsapp = document.getElementById('whatsapp').value.trim();
+  const pinClient = document.getElementById('pinClient').value.trim();
+  const pinVendeur = document.getElementById('pinVendeur').value.trim();
+  const msg = document.getElementById('msg');
+  if(!whatsapp || !pinClient || !pinVendeur){ msg.textContent="Remplis tout!"; msg.style.color="red"; return; }
+  msg.textContent="Vérification..."; msg.style.color="blue";
+  const q = query(collection(db,"users"), where("whatsapp","==",whatsapp));
+  const snap = await getDocs(q);
+  if(!snap.empty){ msg.textContent="Numéro déjà utilisé!"; msg.style.color="red"; return; }
+  await addDoc(collection(db,"users"), { whatsapp, pinClient, pinVendeur, createdAt: new Date() });
+  msg.textContent="✅ Compte créé! Redirection..."; msg.style.color="green";
+  localStorage.setItem('lavie_whatsapp', whatsapp);
+  setTimeout(()=> location.href="connexion.html", 1500);
+}
+</script>
+</body>
+</html>
